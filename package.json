@@ -2,8 +2,26 @@
   "name": "getsubtitle",
   "version": "1.0.0",
   "private": true,
-  "description": "Minimal Manifest V3 Chrome extension for detecting, translating, and saving unencrypted subtitles as SRT or WebVTT.",
+  "description": "Free Manifest V3 Chrome extension to detect, translate (133 languages), and download unencrypted subtitles as clean SRT or WebVTT from Netflix, HBO Max, Prime Video, YouTube, and HTML5 video players.",
   "license": "MIT",
+  "keywords": [
+    "subtitle-downloader",
+    "subtitle-extractor",
+    "chrome-extension",
+    "manifest-v3",
+    "srt",
+    "vtt",
+    "webvtt",
+    "ttml",
+    "dash",
+    "hls",
+    "subtitle-translator",
+    "sinhala-subtitles",
+    "netflix-subtitles",
+    "hbo-max-subtitles",
+    "prime-video-subtitles",
+    "youtube-subtitles"
+  ],
   "scripts": {
     "check": "node --check src/subtitleEngine.js && node --check src/translator.js && node --check src/pageHook.js && node --check src/content.js && node --check src/background.js && node --check popup/popup.js",
     "test": "node tests/stress-test.js && node tests/sw-stress-test.js"
