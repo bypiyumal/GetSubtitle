@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GetSubtitle</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="shell" id="shell">
+    <!-- Minimal Editorial Header -->
+    <header class="head">
+      <h1 class="brand-name">GetSubtitle</h1>
+
+      <button type="button" class="icon-btn" id="btn-rescan" title="Refresh" aria-label="Refresh subtitle list">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Language Search -->
+    <div class="search-wrap is-hidden" id="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <label for="inp-search" class="visually-hidden">Search language</label>
+      <input type="search" id="inp-search" class="search-input" placeholder="Search language…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-clear is-hidden" id="btn-search-clear" title="Clear search" aria-label="Clear search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div role="alert" id="error" class="alert-box"></div>
+
+    <!-- Main Soft-White Elevated Card -->
+    <section class="surface-card" aria-label="Available subtitles">
+      <div class="card-top is-hidden" id="card-top">
+        <p class="media-title" id="media-title" title=""></p>
+        <span class="track-count" id="track-count"></span>
+      </div>
+
+      <div class="track-list" id="track-list" role="listbox" aria-label="Subtitle languages"></div>
+
+      <div class="empty-state" id="empty-state">
+        <p id="empty-title">No subtitles found</p>
+        <span id="empty-hint">Play a video and refresh.</span>
+      </div>
+    </section>
+
+    <!-- Always-Visible Translate Row with Searchable Picker -->
+    <div class="translate-bar" id="translate-bar">
+      <span class="translate-lbl">Translate</span>
+      <button type="button" class="translate-trigger" id="btn-translate" aria-haspopup="listbox" aria-expanded="false">
+        <span id="translate-current">Off</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+
+      <!-- Clean Floating Searchable Language Picker Sheet (never clips!) -->
+      <div class="tr-popover is-hidden" id="tr-popover" role="dialog" aria-label="Choose translation language">
+        <div class="tr-head">
+          <div class="tr-search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <label for="inp-tr-search" class="visually-hidden">Search target language</label>
+            <input type="search" id="inp-tr-search" class="tr-search-input" placeholder="Search language…" autocomplete="off" spellcheck="false">
+          </div>
+          <button type="button" class="tr-close" id="btn-tr-close" title="Close" aria-label="Close language picker">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="tr-list" id="tr-list" role="listbox" aria-label="Translation languages"></div>
+      </div>
+    </div>
+
+    <!-- Primary Action Row -->
+    <div class="action-row">
+      <button type="button" class="cta-pill" id="btn-download" disabled>
+        <span class="cta-progress" id="cta-progress" aria-hidden="true"></span>
+        <span class="cta-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="cta-icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          <span id="cta-label">Download SRT</span>
+        </span>
+      </button>
+
+      <button type="button" class="copy-pill" id="btn-copy" title="Copy subtitles" aria-label="Copy subtitles" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="copy-icon">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Utility Row -->
+    <div class="util-bar">
+      <div class="format-pill" role="group" aria-label="Output format">
+        <button type="button" class="seg-btn is-active" data-format="srt" aria-pressed="true">SRT</button>
+        <button type="button" class="seg-btn" data-format="vtt" aria-pressed="false">VTT</button>
+      </div>
+
+      <button type="button" class="text-action" id="btn-options" aria-expanded="false" aria-controls="options-drawer">
+        <span>Options</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Compact Options Card (fits cleanly inside 600px — zero page scrollbar!) -->
+    <section class="surface-card options-drawer is-hidden" id="options-drawer" aria-label="Export options">
+      <div class="timing-row">
+        <button type="button" class="nudge-pill" id="btn-minus" title="Shift 0.5s earlier" aria-label="Shift 0.5 seconds earlier">−0.5s</button>
+        <label class="offset-field" for="inp-offset">
+          <input id="inp-offset" aria-label="Timing offset in seconds" value="0.0" maxlength="10" inputmode="decimal">
+          <span class="unit">s</span>
+        </label>
+        <button type="button" class="nudge-pill" id="btn-plus" title="Shift 0.5s later" aria-label="Shift 0.5 seconds later">+0.5s</button>
+      </div>
+
+      <div class="toggle-grid">
+        <label class="toggle-row" for="chk-strip-sdh">
+          <span class="lbl">Clean SDH</span>
+          <input type="checkbox" role="switch" class="switch" id="chk-strip-sdh">
+        </label>
+
+        <label class="toggle-row" for="chk-bom">
+          <span class="lbl">UTF-8 BOM</span>
+          <input type="checkbox" role="switch" class="switch" id="chk-bom">
+        </label>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="drawer-link is-hidden" id="btn-preview">Preview</button>
+        <button type="button" class="drawer-link is-hidden" id="btn-save-all">Save all</button>
+        <button type="button" class="drawer-link is-hidden" id="btn-clear">Clear</button>
+        <button type="button" class="drawer-link" id="btn-reset">Reset</button>
+      </div>
+
+      <div class="preview-pane is-hidden" id="preview-pane" aria-label="Subtitle preview">
+        <div class="preview-meta" id="preview-meta"></div>
+        <pre class="preview-body" id="preview-body"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../src/subtitleEngine.js"></script>
+  <script src="../src/translator.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
